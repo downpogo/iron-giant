@@ -2,7 +2,12 @@ import * as Alchemy from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Effect from "effect/Effect";
 
-export const Website = Cloudflare.Website.Vite("Worker");
+export const Website = Cloudflare.Website.Vite(
+  "Worker",
+  Effect.map(Alchemy.Stage, (stage) => ({
+    name: `iron-giant-${stage.toLowerCase().replaceAll("_", "-")}`,
+  })),
+);
 
 export default Alchemy.Stack(
   "Iron Giant",
