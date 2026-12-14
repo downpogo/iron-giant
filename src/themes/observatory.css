@@ -28,9 +28,6 @@
   --giant-reflection: #dce1ea;
   --giant-shade: #c0d2ff;
   --giant-light: #f0f2f6;
-  --avatar-shirt: #496cca;
-  --avatar-hair: #202d50;
-  --avatar-face: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {

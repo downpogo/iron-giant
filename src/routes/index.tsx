@@ -1,22 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { createAuthClient } from "better-auth/client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Welcome } from "@/components/welcome";
 import { Workspace } from "@/components/workspace";
+import { authClient } from "@/lib/auth-client";
 import { getAuth } from "@/lib/auth.server";
 
-const authClient = createAuthClient();
-
-const getUserName = createServerFn({ method: "GET" }).handler(async () => {
+const getUserProfile = createServerFn({ method: "GET" }).handler(async () => {
   const session = await getAuth().api.getSession({ headers: getRequestHeaders() });
-  return session?.user.name ?? null;
+  if (!session) return null;
+  const { name, image } = session.user;
+  return { name, image: image ?? null };
 });
 
 export const Route = createFileRoute("/")({
-  loader: () => getUserName(),
+  loader: () => getUserProfile(),
   validateSearch: (search) => ({
     error: typeof search.error === "string" ? search.error : undefined,
   }),
@@ -25,10 +25,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const name = Route.useLoaderData();
+  const user = Route.useLoaderData();
   const { error } = Route.useSearch();
 
-  if (name !== null) return <Workspace name={name} />;
+  if (user) return <Workspace user={user} />;
 
   return (
     <Welcome>

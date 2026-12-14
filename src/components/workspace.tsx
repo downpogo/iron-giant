@@ -1,11 +1,15 @@
+import { Avatar } from "@base-ui/react/avatar";
 import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
 import { GiantMark } from "@/components/giant";
 import { NewTaskDialog } from "@/components/new-task-dialog";
+import { SignOutPopover } from "@/components/sign-out-popover";
 import { Button } from "@/components/ui/button";
 import { Welcome } from "@/components/welcome";
 
-export function Workspace({ name }: { name: string }) {
+type WorkspaceUser = { name: string; image: string | null };
+
+export function Workspace({ user }: { user: WorkspaceUser }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [newTaskOpen, setNewTaskOpen] = useState(false);
@@ -23,7 +27,7 @@ export function Workspace({ name }: { name: string }) {
         </div>
       ) : (
         <aside className="sticky top-0 hidden h-dvh w-[306px] shrink-0 md:block">
-          <TaskSidebar name={name} onCollapse={() => setCollapsed(true)} onNewTask={openNewTask} />
+          <TaskSidebar user={user} onCollapse={() => setCollapsed(true)} onNewTask={openNewTask} />
         </aside>
       )}
 
@@ -38,7 +42,7 @@ export function Workspace({ name }: { name: string }) {
             className="fixed inset-y-0 left-0 w-[306px] max-w-full"
           >
             <TaskSidebar
-              name={name}
+              user={user}
               onCollapse={() => setMobileOpen(false)}
               onNewTask={openNewTask}
             />
@@ -69,12 +73,12 @@ export function Workspace({ name }: { name: string }) {
 }
 
 type TaskSidebarProps = {
-  name: string;
+  user: WorkspaceUser;
   onCollapse: () => void;
   onNewTask: () => void;
 };
 
-function TaskSidebar({ name, onCollapse, onNewTask }: TaskSidebarProps) {
+function TaskSidebar({ user, onCollapse, onNewTask }: TaskSidebarProps) {
   return (
     <div className="flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
       <header className="flex h-18 shrink-0 items-center justify-between pr-[15.5px] pl-6">
@@ -101,22 +105,33 @@ function TaskSidebar({ name, onCollapse, onNewTask }: TaskSidebarProps) {
         </div>
         <p className="px-3 py-2.5 text-sm/[22px] text-subtle">No open tasks</p>
       </section>
-      <footer className="flex h-[76px] shrink-0 items-center gap-3 border-t border-sidebar-border px-[22px]">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 18 18"
-          className="size-9 shrink-0 rounded-full bg-(--giant-shade)"
-        >
-          <path d="M2 18v-2h2v-1h2v-1h6v1h2v1h2v2Z" fill="var(--avatar-shirt)" />
-          <path d="M4 10V6h1V4h2V3h5v1h2v2h1v5h-2v2h-1v1H7v-1H6v-1H4z" fill="var(--avatar-hair)" />
-          <path d="M7 7h4V6h1v1h1v5h-1v1H8v-1H7v-1H6V9h1z" fill="var(--avatar-face)" />
-          <path d="M9 9h1v2H9zm3 0h1v2h-1z" fill="var(--avatar-hair)" />
-        </svg>
-        <span className="truncate text-[15px]/5 font-medium" title={name}>
-          {name}
-        </span>
-      </footer>
+      <UserProfile user={user} />
     </div>
+  );
+}
+
+function UserProfile({ user }: { user: WorkspaceUser }) {
+  return (
+    <footer className="flex h-[76px] shrink-0 items-center gap-3 border-t border-sidebar-border pr-2.5 pl-[22px]">
+      <Avatar.Root
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-selected text-sm font-semibold text-primary"
+      >
+        {user.image && (
+          <Avatar.Image
+            src={user.image}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="size-full object-cover"
+          />
+        )}
+        <Avatar.Fallback>{user.name.trim().charAt(0).toUpperCase() || "?"}</Avatar.Fallback>
+      </Avatar.Root>
+      <span className="flex-1 truncate text-[15px]/5 font-medium" title={user.name}>
+        {user.name}
+      </span>
+      <SignOutPopover />
+    </footer>
   );
 }
 
