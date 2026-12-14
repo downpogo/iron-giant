@@ -12,7 +12,7 @@ export const Route = createRootRoute({
     links: [{ rel: "stylesheet", href: styles }],
   }),
   shellComponent: ({ children }) => (
-    <html lang="en">
+    <html lang="en" data-theme="observatory">
       <head>
         <HeadContent />
       </head>
